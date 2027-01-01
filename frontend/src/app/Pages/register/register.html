@@ -16,7 +16,7 @@
     <section class="form-col" aria-labelledby="auth-title">
       <h1 id="auth-title" class="hero-h1">Create your driver account</h1>
 
-      <form class="panel" [formGroup]="form" (ngSubmit)="form.markAllAsTouched()" novalidate>
+      <form class="panel" [formGroup]="form" (ngSubmit)="submit()" (input)="formError.set('')" novalidate>
         @let fullName = form.controls.fullName;
         @let nameError = fullName.touched && fullName.invalid;
         <div class="field-group">
@@ -28,7 +28,9 @@
           </div>
           @if (nameError) {
             <p id="tt-name-err" class="field-error" role="alert">
-              @if (fullName.hasError('maxlength')) {
+              @if (fullName.getError('server'); as message) {
+                {{ message }}
+              } @else if (fullName.hasError('maxlength')) {
                 Full name cannot exceed 150 characters.
               } @else {
                 Full name is required.
@@ -48,7 +50,9 @@
           </div>
           @if (emailError) {
             <p id="tt-email-err" class="field-error" role="alert">
-              @if (email.hasError('required')) {
+              @if (email.getError('server'); as message) {
+                {{ message }}
+              } @else if (email.hasError('required')) {
                 Email is required.
               } @else if (email.hasError('maxlength')) {
                 Email cannot exceed 256 characters.
@@ -70,7 +74,9 @@
           </div>
           @if (phoneError) {
             <p id="tt-phone-err" class="field-error" role="alert">
-              @if (phone.hasError('maxlength')) {
+              @if (phone.getError('server'); as message) {
+                {{ message }}
+              } @else if (phone.hasError('maxlength')) {
                 Phone number cannot exceed 30 characters.
               } @else {
                 Phone number is required.
@@ -90,7 +96,9 @@
           </div>
           @if (passwordError) {
             <p id="tt-pw-err" class="field-error" role="alert">
-              @if (password.hasError('required') || password.hasError('pattern')) {
+              @if (password.getError('server'); as message) {
+                {{ message }}
+              } @else if (password.hasError('required') || password.hasError('pattern')) {
                 Password is required.
               } @else {
                 Password must be at least 8 characters.
@@ -110,7 +118,9 @@
           </div>
           @if (confirmError) {
             <p id="tt-confirm-err" class="field-error" role="alert">
-              @if (confirm.invalid) {
+              @if (confirm.getError('server'); as message) {
+                {{ message }}
+              } @else if (confirm.invalid) {
                 Please confirm your password.
               } @else {
                 Passwords do not match.
@@ -119,7 +129,13 @@
           }
         </div>
 
-        <button type="submit" class="cta">Create account</button>
+        @if (formError()) {
+          <p class="field-error" role="alert">{{ formError() }}</p>
+        }
+
+        <button type="submit" class="cta" [disabled]="loading()" [attr.aria-busy]="loading()">
+          {{ loading() ? 'Creating account...' : 'Create account' }}
+        </button>
         <p class="login-link">Already have an account? <a href="/login">Log in</a></p>
       </form>
     </section>

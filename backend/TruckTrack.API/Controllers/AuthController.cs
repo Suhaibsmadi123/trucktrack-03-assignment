@@ -18,6 +18,17 @@ namespace TruckTrack.API.Controllers
             return Ok(await authService.LoginAsync(dto));
         }
 
+        [AllowAnonymous]
+        [HttpPost("register")]
+        [ProducesResponseType(typeof(RegisterResponseDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<RegisterResponseDto>> Register(RegisterRequestDto dto)
+        {
+            var account = await authService.RegisterAsync(dto);
+            return StatusCode(StatusCodes.Status201Created, account);
+        }
+
         [Authorize(Roles = RoleNames.Admin)]
         [HttpPost("accounts")]
         public async Task<ActionResult<CreateAccountResponseDto>> CreateAccount(CreateAccountRequestDto dto)

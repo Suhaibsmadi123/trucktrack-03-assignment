@@ -4,6 +4,19 @@
 
     public record LoginResponseDto(string Token, DateTime ExpiresAt, string Role, bool MustChangePassword);
 
+    public record RegisterRequestDto(
+        string FullName,
+        string Email,
+        string PhoneNumber,
+        string Password,
+        string ConfirmPassword);
+
+    public record RegisterResponseDto(
+        int Id,
+        string FullName,
+        string Email,
+        string Role);
+
     public record CreateAccountRequestDto(
         string FullName,
         string Email,

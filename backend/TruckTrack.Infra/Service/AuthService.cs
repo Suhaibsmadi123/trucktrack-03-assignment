@@ -8,11 +8,11 @@ using FluentValidation;
 
 namespace TruckTrack.Infra.Service
 {
-    // injecting the three steps, users repo, hasher and the tokens
     public class AuthService(
         IUserRepository users,
         IPasswordHasher hasher,
         ITokenService tokens,
+        IValidator<RegisterRequestDto> registerValidator,
         IValidator<CreateAccountRequestDto> createAccountValidator,
         IValidator<ChangePasswordRequestDto> changePasswordValidator) : IAuthService
     {
@@ -29,18 +29,42 @@ namespace TruckTrack.Infra.Service
             return new LoginResponseDto(token, expiresAt, user.Role.Name, user.MustChangePassword);
         }
 
+        public async Task<RegisterResponseDto> RegisterAsync(RegisterRequestDto dto)
+        {
+            await registerValidator.ValidateAndThrowAsync(dto);
+
+            var user = await CreateUserAsync(
+                dto.FullName, dto.Email, dto.PhoneNumber,
+                RoleNames.Driver, dto.Password, mustChangePassword: false);
+
+            return new RegisterResponseDto(user.Id, user.FullName, user.Email, user.Role.Name);
+        }
+
         public async Task<CreateAccountResponseDto> CreateAccountAsync(CreateAccountRequestDto dto)
         {
             await createAccountValidator.ValidateAndThrowAsync(dto);
 
-            var fullName = dto.FullName.Trim();
-            var email = dto.Email.Trim().ToLowerInvariant();
-            var phoneNumber = dto.PhoneNumber.Trim();
+            var user = await CreateUserAsync(
+                dto.FullName, dto.Email, dto.PhoneNumber,
+                dto.Role.Trim(), dto.TemporaryPassword, mustChangePassword: true);
 
+            return new CreateAccountResponseDto(
+                user.Id,
+                user.FullName,
+                user.Email,
+                user.PhoneNumber,
+                user.Role.Name,
+                user.MustChangePassword);
+        }
+
+        private async Task<User> CreateUserAsync(
+            string fullName, string email, string phoneNumber,
+            string roleName, string password, bool mustChangePassword)
+        {
+            email = email.Trim().ToLowerInvariant();
             if (await users.GetByEmailAsync(email) is not null)
                 throw new ConflictException("A user with this email already exists.");
 
-            var roleName = dto.Role.Trim();
             var role = await users.GetRoleByNameAsync(roleName);
             if (role is null)
                 throw new BusinessRuleException("Invalid role.");
@@ -49,24 +73,18 @@ namespace TruckTrack.Infra.Service
             {
                 RoleId = role.Id,
                 Role = role,
-                FullName = fullName,
+                FullName = fullName.Trim(),
                 Email = email,
-                PhoneNumber = phoneNumber,
-                PasswordHash = hasher.Hash(dto.TemporaryPassword),
+                PhoneNumber = phoneNumber.Trim(),
+                PasswordHash = hasher.Hash(password),
                 IsActive = true,
-                MustChangePassword = true
+                MustChangePassword = mustChangePassword
             };
 
             await users.AddAsync(user);
             await users.SaveChangesAsync();
 
-            return new CreateAccountResponseDto(
-                user.Id,
-                user.FullName,
-                user.Email,
-                user.PhoneNumber,
-                role.Name,
-                user.MustChangePassword);
+            return user;
         }
 
         public async Task ChangePasswordAsync(int userId, ChangePasswordRequestDto dto)

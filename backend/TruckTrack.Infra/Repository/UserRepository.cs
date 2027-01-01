@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using TruckTrack.Core.Entities;
+using TruckTrack.Core.Exceptions;
 using TruckTrack.Core.Repository;
 using TruckTrack.Infra.Data;
 
@@ -57,7 +59,16 @@ namespace TruckTrack.Infra.Repository
 
         public async Task SaveChangesAsync()
         {
-            await db.SaveChangesAsync();
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+                { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Users_Email" })
+            {
+                // Another request may have saved the same email after our initial check.
+                throw new ConflictException("A user with this email already exists.");
+            }
         }
         public async Task<bool> LicenceNumberExistsAsync(string licenceNumber, int exceptUserId)
             => await db.Users.AnyAsync(u => u.LicenceNumber == licenceNumber && u.Id != exceptUserId);

@@ -20,6 +20,10 @@ export const routes: Routes = [
     loadComponent: () => import('./Pages/login/login').then((m) => m.Login),
   },
   {
+    path: 'register',
+    loadComponent: () => import('./Pages/register/register').then((m) => m.Register),
+  },
+  {
     path: 'change-password',
     canActivate: [authGuard],
     loadComponent: () =>

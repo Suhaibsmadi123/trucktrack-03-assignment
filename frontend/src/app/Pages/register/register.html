@@ -1,1 +1,127 @@
-<p>register works!</p>
+<div class="tt view-register">
+  <header class="top">
+    <a class="brand" href="/" aria-label="TruckTrack home">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 6h12v10H2zM14 9.5h4l3.5 3.5v3H14"></path>
+        <circle cx="6" cy="17.5" r="2"></circle>
+        <circle cx="17.5" cy="17.5" r="2"></circle>
+      </svg>
+      TruckTrack
+    </a>
+    <a href="/">Back to home</a>
+  </header>
+
+  <main class="grid">
+    <section class="form-col" aria-labelledby="auth-title">
+      <h1 id="auth-title" class="hero-h1">Create your driver account</h1>
+
+      <form class="panel" [formGroup]="form" (ngSubmit)="form.markAllAsTouched()" novalidate>
+        @let fullName = form.controls.fullName;
+        @let nameError = fullName.touched && fullName.invalid;
+        <div class="field-group">
+          <label for="tt-name">Full name</label>
+          <div class="wrap">
+            <input id="tt-name" class="field" type="text" formControlName="fullName" required
+                   autocomplete="name" placeholder="Enter your full name"
+                   [attr.aria-invalid]="nameError" [attr.aria-describedby]="nameError ? 'tt-name-err' : null">
+          </div>
+          @if (nameError) {
+            <p id="tt-name-err" class="field-error" role="alert">
+              @if (fullName.hasError('maxlength')) {
+                Full name cannot exceed 150 characters.
+              } @else {
+                Full name is required.
+              }
+            </p>
+          }
+        </div>
+
+        @let email = form.controls.email;
+        @let emailError = email.touched && email.invalid;
+        <div class="field-group">
+          <label for="tt-email">Email</label>
+          <div class="wrap">
+            <input id="tt-email" class="field" type="email" formControlName="email" required
+                   autocomplete="email" placeholder="name@company.com" spellcheck="false"
+                   [attr.aria-invalid]="emailError" [attr.aria-describedby]="emailError ? 'tt-email-err' : null">
+          </div>
+          @if (emailError) {
+            <p id="tt-email-err" class="field-error" role="alert">
+              @if (email.hasError('required')) {
+                Email is required.
+              } @else if (email.hasError('maxlength')) {
+                Email cannot exceed 256 characters.
+              } @else {
+                Enter a valid email address.
+              }
+            </p>
+          }
+        </div>
+
+        @let phone = form.controls.phoneNumber;
+        @let phoneError = phone.touched && phone.invalid;
+        <div class="field-group">
+          <label for="tt-phone">Phone number</label>
+          <div class="wrap">
+            <input id="tt-phone" class="field" type="tel" formControlName="phoneNumber" required
+                   autocomplete="tel" placeholder="Enter your phone number"
+                   [attr.aria-invalid]="phoneError" [attr.aria-describedby]="phoneError ? 'tt-phone-err' : null">
+          </div>
+          @if (phoneError) {
+            <p id="tt-phone-err" class="field-error" role="alert">
+              @if (phone.hasError('maxlength')) {
+                Phone number cannot exceed 30 characters.
+              } @else {
+                Phone number is required.
+              }
+            </p>
+          }
+        </div>
+
+        @let password = form.controls.password;
+        @let passwordError = password.touched && password.invalid;
+        <div class="field-group">
+          <label for="tt-pw">Password</label>
+          <div class="wrap">
+            <input id="tt-pw" class="field" type="password" formControlName="password" required
+                   autocomplete="new-password" placeholder="At least 8 characters"
+                   [attr.aria-invalid]="passwordError" [attr.aria-describedby]="passwordError ? 'tt-pw-err' : null">
+          </div>
+          @if (passwordError) {
+            <p id="tt-pw-err" class="field-error" role="alert">
+              @if (password.hasError('required') || password.hasError('pattern')) {
+                Password is required.
+              } @else {
+                Password must be at least 8 characters.
+              }
+            </p>
+          }
+        </div>
+
+        @let confirm = form.controls.confirmPassword;
+        @let confirmError = confirm.touched && (confirm.invalid || form.hasError('passwordMismatch'));
+        <div class="field-group">
+          <label for="tt-confirm">Confirm password</label>
+          <div class="wrap">
+            <input id="tt-confirm" class="field" type="password" formControlName="confirmPassword" required
+                   autocomplete="new-password" placeholder="Repeat your password"
+                   [attr.aria-invalid]="confirmError" [attr.aria-describedby]="confirmError ? 'tt-confirm-err' : null">
+          </div>
+          @if (confirmError) {
+            <p id="tt-confirm-err" class="field-error" role="alert">
+              @if (confirm.invalid) {
+                Please confirm your password.
+              } @else {
+                Passwords do not match.
+              }
+            </p>
+          }
+        </div>
+
+        <button type="submit" class="cta">Create account</button>
+        <p class="login-link">Already have an account? <a href="/login">Log in</a></p>
+      </form>
+    </section>
+  </main>
+</div>

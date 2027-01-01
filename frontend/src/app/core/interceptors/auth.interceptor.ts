@@ -12,8 +12,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  // not accepting requests unless from our api
-  if (!req.url.startsWith(environment.apiUrl) || req.url.endsWith('/auth/login')) {
+  // Login and registration are public and don't need a token.
+  if (
+    !req.url.startsWith(environment.apiUrl) ||
+    req.url.endsWith('/auth/login') ||
+    req.url.endsWith('/auth/register')
+  ) {
     return next(req);
   }
   const token = auth.getToken();

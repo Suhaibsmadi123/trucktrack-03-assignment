@@ -6,17 +6,19 @@ import { catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
 
-// adding the token to every request to the API and sends the user to login on 401
+// Add the token to protected API requests and redirect to login on 401.
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  // Login and registration are public and don't need a token.
+  // Login, registration and password recovery don't need a session token.
   if (
     !req.url.startsWith(environment.apiUrl) ||
     req.url.endsWith('/auth/login') ||
-    req.url.endsWith('/auth/register')
+    req.url.endsWith('/auth/register') ||
+    req.url.endsWith('/auth/forgot-password') ||
+    req.url.endsWith('/auth/reset-password')
   ) {
     return next(req);
   }

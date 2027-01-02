@@ -40,4 +40,6 @@
         string Token,
         string NewPassword,
         string ConfirmPassword);
+
+    public record PasswordResetResponseDto(string Message);
 }

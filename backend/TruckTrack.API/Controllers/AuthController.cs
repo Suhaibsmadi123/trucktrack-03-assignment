@@ -29,6 +29,26 @@ namespace TruckTrack.API.Controllers
             return StatusCode(StatusCodes.Status201Created, account);
         }
 
+        [AllowAnonymous]
+        [HttpPost("forgot-password")]
+        [ProducesResponseType(typeof(PasswordResetResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<PasswordResetResponseDto>> ForgotPassword(ForgotPasswordRequestDto dto)
+        {
+            await authService.ForgotPasswordAsync(dto);
+            return Ok(new PasswordResetResponseDto("If an account exists for this email, you will receive a password reset link."));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("reset-password")]
+        [ProducesResponseType(typeof(PasswordResetResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<PasswordResetResponseDto>> ResetPassword(ResetPasswordRequestDto dto)
+        {
+            await authService.ResetPasswordAsync(dto);
+            return Ok(new PasswordResetResponseDto("Your password has been reset. Log in with your new password."));
+        }
+
         [Authorize(Roles = RoleNames.Admin)]
         [HttpPost("accounts")]
         public async Task<ActionResult<CreateAccountResponseDto>> CreateAccount(CreateAccountRequestDto dto)

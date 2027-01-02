@@ -2,6 +2,11 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
   {
+    // The reset token is only available when the user opens the email link.
+    path: 'reset-password',
+    renderMode: RenderMode.Client,
+  },
+  {
   path: 'admin/customers/:id',
   renderMode: RenderMode.Client,
 },

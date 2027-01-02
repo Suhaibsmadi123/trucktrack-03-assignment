@@ -4,10 +4,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  ForgotPasswordRequest,
   LoginRequest,
   LoginResponse,
+  PasswordResetResponse,
   RegisterRequest,
   RegisterResponse,
+  ResetPasswordRequest,
   UserRole,
 } from '../models/auth.models';
 
@@ -24,6 +27,14 @@ export class AuthService {
 
   register(body: RegisterRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(`${environment.apiUrl}/auth/register`, body);
+  }
+
+  forgotPassword(body: ForgotPasswordRequest): Observable<PasswordResetResponse> {
+    return this.http.post<PasswordResetResponse>(`${environment.apiUrl}/auth/forgot-password`, body);
+  }
+
+  resetPassword(body: ResetPasswordRequest): Observable<PasswordResetResponse> {
+    return this.http.post<PasswordResetResponse>(`${environment.apiUrl}/auth/reset-password`, body);
   }
 
   // the token info is part of every http request.

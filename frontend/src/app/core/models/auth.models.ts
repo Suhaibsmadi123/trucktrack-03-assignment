@@ -30,3 +30,20 @@ export interface RegisterResponse {
   email: string;
   role: UserRole;
 }
+
+// what we send to POST /api/auth/forgot-password
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+// what we send to POST /api/auth/reset-password
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+// what the API returns for both password recovery requests
+export interface PasswordResetResponse {
+  message: string;
+}

@@ -32,6 +32,22 @@ public class EmailService(IOptions<EmailSettings> options, ILogger<EmailService>
         await client.SendAsync(message);
         await client.DisconnectAsync(true);
     }
+
+    public async Task SendPasswordResetAsync(User user, string token)
+    {
+        var resetLink = $"{_settings.FrontendBaseUrl.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(token)}";
+
+        var body = $"""
+        <p>Hello {WebUtility.HtmlEncode(user.FullName)},</p>
+        <p>We received a request to reset your TruckTrack password.</p>
+        <p><a href="{WebUtility.HtmlEncode(resetLink)}">Reset your password</a></p>
+        <p>This link expires in {PasswordResetToken.LifetimeMinutes} minutes and can only be used once.</p>
+        <p>If you didn't request a password reset, you can ignore this email.</p>
+        """;
+
+        await SendAsync(user.Email, user.FullName, "Reset your TruckTrack password", body);
+    }
+
     public async Task SendTripStartedAsync(Trip trip)
     {
         var trackingLink = $"{_settings.FrontendBaseUrl.TrimEnd('/')}/track/{trip.TrackingToken}";

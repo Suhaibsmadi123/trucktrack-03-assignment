@@ -5,6 +5,7 @@ using TruckTrack.Core.Repository;
 using TruckTrack.Core.Security;
 using TruckTrack.Core.Service;
 using FluentValidation;
+using Microsoft.Extensions.Logging;
 
 namespace TruckTrack.Infra.Service
 {
@@ -12,10 +13,18 @@ namespace TruckTrack.Infra.Service
         IUserRepository users,
         IPasswordHasher hasher,
         ITokenService tokens,
+        IPasswordResetTokenService resetTokenService,
+        IPasswordResetTokenRepository resetTokens,
+        IEmailService emailService,
+        ILogger<AuthService> logger,
         IValidator<RegisterRequestDto> registerValidator,
         IValidator<CreateAccountRequestDto> createAccountValidator,
-        IValidator<ChangePasswordRequestDto> changePasswordValidator) : IAuthService
+        IValidator<ChangePasswordRequestDto> changePasswordValidator,
+        IValidator<ForgotPasswordRequestDto> forgotPasswordValidator,
+        IValidator<ResetPasswordRequestDto> resetPasswordValidator) : IAuthService
     {
+        private const string InvalidResetLink = "This password reset link is invalid or expired. Please request a new one.";
+
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto dto)
         {
             var email = dto.Email.Trim();
@@ -100,6 +109,51 @@ namespace TruckTrack.Infra.Service
             user.PasswordHash = hasher.Hash(dto.NewPassword);
             user.MustChangePassword = false;
             await users.SaveChangesAsync();
+        }
+
+        public async Task ForgotPasswordAsync(ForgotPasswordRequestDto dto)
+        {
+            await forgotPasswordValidator.ValidateAndThrowAsync(dto);
+
+            var user = await users.GetByEmailAsync(dto.Email);
+            if (user is null || !user.IsActive)
+                return;
+
+            var token = resetTokenService.GenerateToken();
+            var now = DateTime.UtcNow;
+            await resetTokens.AddAsync(new PasswordResetToken
+            {
+                UserId = user.Id,
+                TokenHash = resetTokenService.HashToken(token),
+                CreatedAt = now,
+                ExpiresAt = now.AddMinutes(PasswordResetToken.LifetimeMinutes)
+            });
+            await resetTokens.SaveChangesAsync();
+
+            try
+            {
+                await emailService.SendPasswordResetAsync(user, token);
+            }
+            catch (Exception ex)
+            {
+                // A delivery failure must not reveal whether the account exists.
+                logger.LogError("Password reset email delivery failed ({ErrorType}).", ex.GetType().Name);
+            }
+        }
+
+        public async Task ResetPasswordAsync(ResetPasswordRequestDto dto)
+        {
+            await resetPasswordValidator.ValidateAndThrowAsync(dto);
+
+            var tokenHash = resetTokenService.HashToken(dto.Token);
+            var token = await resetTokens.GetByTokenHashAsync(tokenHash);
+            if (token is null || token.UsedAt != null || token.ExpiresAt <= DateTime.UtcNow)
+                throw new BusinessRuleException(InvalidResetLink);
+
+            var passwordHash = hasher.Hash(dto.NewPassword);
+            // The repository rechecks the token in case another request used it first.
+            if (!await resetTokens.TryResetPasswordAsync(token, passwordHash, DateTime.UtcNow))
+                throw new BusinessRuleException(InvalidResetLink);
         }
     }
 }

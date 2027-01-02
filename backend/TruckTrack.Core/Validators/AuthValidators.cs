@@ -72,3 +72,35 @@ public class ChangePasswordRequestDtoValidator : AbstractValidator<ChangePasswor
             .WithMessage("The new password must be different from the current password.");
     }
 }
+
+public class ForgotPasswordRequestDtoValidator : AbstractValidator<ForgotPasswordRequestDto>
+{
+    public ForgotPasswordRequestDtoValidator()
+    {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+
+        RuleFor(dto => dto.Email)
+            .NotEmpty().WithMessage("Email is required.")
+            .MaximumLength(256).WithMessage("Email cannot exceed 256 characters.")
+            .EmailAddress().WithMessage("Email is not valid.");
+    }
+}
+
+public class ResetPasswordRequestDtoValidator : AbstractValidator<ResetPasswordRequestDto>
+{
+    public ResetPasswordRequestDtoValidator()
+    {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+
+        RuleFor(dto => dto.Token)
+            .NotEmpty().WithMessage("Reset token is required.");
+
+        RuleFor(dto => dto.NewPassword)
+            .NotEmpty().WithMessage("New password is required.")
+            .MinimumLength(8).WithMessage("New password must be at least 8 characters.");
+
+        RuleFor(dto => dto.ConfirmPassword)
+            .NotEmpty().WithMessage("Please confirm your password.")
+            .Equal(dto => dto.NewPassword).WithMessage("Passwords do not match.");
+    }
+}

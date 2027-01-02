@@ -33,4 +33,13 @@
         bool MustChangePassword);
 
     public record ChangePasswordRequestDto(string CurrentPassword, string NewPassword);
+
+    public record ForgotPasswordRequestDto(string Email);
+
+    public record ResetPasswordRequestDto(
+        string Token,
+        string NewPassword,
+        string ConfirmPassword);
+
+    public record PasswordResetResponseDto(string Message);
 }

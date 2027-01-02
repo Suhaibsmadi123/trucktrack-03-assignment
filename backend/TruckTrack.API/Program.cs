@@ -68,6 +68,7 @@ builder.Services.AddSwaggerGen(options =>
 });
 // Register the IRepos and Services
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
 // HEAD
 builder.Services.AddScoped<ICustomerRepository,CostumerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomersService>();
@@ -89,6 +90,7 @@ builder.Services.AddScoped<ITruckRepository, TruckRepository>();
 // main
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
+builder.Services.AddSingleton<IPasswordResetTokenService, PasswordResetTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();

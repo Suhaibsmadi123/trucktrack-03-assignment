@@ -2,6 +2,8 @@ namespace TruckTrack.Core.Entities
 {
     public class PasswordResetToken
     {
+        public const int LifetimeMinutes = 15;
+
         public int Id { get; set; }
         public int UserId { get; set; }
         public User User { get; set; } = null!;
